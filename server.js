@@ -68,6 +68,6 @@ const server = http.createServer((_req, res) => {
   res.end(html);
 });
 
-server.listen(PORT, () => {
-  console.log(`http://localhost:${PORT}`);
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Listening on port ${PORT}`);
 });

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: announcement
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MESSAGE
+        sync: false
