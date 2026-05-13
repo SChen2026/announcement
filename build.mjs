@@ -1,8 +1,9 @@
 import "dotenv/config";
-import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const PORT = Number(process.env.PORT) || 3000;
-const rawMessage = process.env.MESSAGE;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function escapeHtml(text) {
   return String(text)
@@ -13,9 +14,10 @@ function escapeHtml(text) {
     .replaceAll("'", "&#39;");
 }
 
+const rawMessage = process.env.MESSAGE;
 const displayMessage = rawMessage?.trim()
   ? escapeHtml(rawMessage)
-  : "<em>Set <code>MESSAGE</code> in your <code>.env</code> file.</em>";
+  : "<em>Set <code>MESSAGE</code> in your <code>.env</code> file (or build environment), then run <code>npm run build</code>.</em>";
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -60,14 +62,7 @@ const html = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const server = http.createServer((_req, res) => {
-  res.writeHead(200, {
-    "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "no-store",
-  });
-  res.end(html);
-});
-
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Listening on port ${PORT}`);
-});
+const outDir = path.join(__dirname, "dist");
+await fs.mkdir(outDir, { recursive: true });
+await fs.writeFile(path.join(outDir, "index.html"), html, "utf8");
+console.log("Wrote dist/index.html");
